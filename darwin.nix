@@ -34,6 +34,7 @@
     };
     casks = [
       "espanso"
+      "karabiner-elements"
       "zed"
     ];
   };
