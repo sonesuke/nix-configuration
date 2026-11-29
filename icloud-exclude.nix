@@ -4,7 +4,10 @@
 # as a shell script: tagging a folder with the File Provider ignore xattr
 # makes iCloud Drive stop syncing it (it stays on this Mac; an already
 # uploaded copy is removed from iCloud). A LaunchAgent sweeps once at login,
-# then fswatch (FSEvents) tags matching folders as they are created.
+# then fswatch (FSEvents) tags matching folders as they are created. A second
+# LaunchAgent re-sweeps every 15 minutes as a backstop: FSEvents coalesces
+# events, so a burst of folder creation (agent worktrees, fresh venvs) can
+# slip past fswatch.
 {
   config,
   lib,
@@ -33,10 +36,15 @@ let
     ".mypy_cache"
     ".ruff_cache"
     ".tox"
+    ".ipynb_checkpoints"
     # Java / Kotlin
     ".gradle"
     # Lean (Lake build output and fetched packages)
     ".lake"
+    # Terraform (provider binaries)
+    ".terraform"
+    # JetBrains IDE caches
+    ".idea"
     # Misc
     ".direnv"
     ".cache"
@@ -99,6 +107,26 @@ in
       RunAtLoad = true;
       KeepAlive = true;
       ThrottleInterval = 300;
+      ProcessType = "Background";
+      LowPriorityIO = true;
+      Nice = 10;
+      StandardOutPath = "${config.home.homeDirectory}/Library/Logs/icloud-exclude.log";
+      StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/icloud-exclude.log";
+    };
+  };
+
+  # FSEvents coalesces events, so fswatch can miss folders created in a burst
+  # (e.g. an agent creating worktrees and venvs at once). Re-sweep the root
+  # every 15 minutes to tag anything that slipped through.
+  launchd.agents.icloud-exclude-sweep = {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        (lib.getExe icloud-exclude)
+        "--sweep"
+        (builtins.head roots)
+      ];
+      StartInterval = 900;
       ProcessType = "Background";
       LowPriorityIO = true;
       Nice = 10;
