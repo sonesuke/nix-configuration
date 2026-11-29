@@ -1,3 +1,5 @@
 .direnv/
 result
 result-*
+
+.DS_Store
