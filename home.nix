@@ -3,6 +3,7 @@
   imports = [
     ./docker.nix
     ./icloud-exclude.nix
+    ./karabiner.nix
     ./vim.nix
   ];
 
