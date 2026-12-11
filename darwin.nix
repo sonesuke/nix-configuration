@@ -18,9 +18,10 @@
     # Without this, Nix-built tools they launch (claude-code, codex) can't find
     # the CA bundle and TLS fails with UNABLE_TO_GET_ISSUER_CERT_LOCALLY.
     NIX_SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt";
-    # T3 Code: opt out of usage telemetry (PostHog) and self-updates.
+    # T3 Code: opt out of usage telemetry (PostHog).
     T3CODE_TELEMETRY_ENABLED = "false";
-    T3CODE_DISABLE_AUTO_UPDATE = "1";
+    # Generic telemetry opt-out honored by many CLIs (https://consoledonottrack.com).
+    DO_NOT_TRACK = "1";
   };
 
   # GUI apps stay as Homebrew casks, but the list is declared here.
