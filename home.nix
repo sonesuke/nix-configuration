@@ -1,4 +1,9 @@
-{ pkgs, username, ... }:
+{
+  config,
+  pkgs,
+  username,
+  ...
+}:
 {
   imports = [
     ./docker.nix
@@ -44,6 +49,20 @@
         email = "iamsonesuke@gmail.com";
       };
       core.autocrlf = "input";
+    };
+    # Sign every commit and tag with SSH so they show as Verified on GitHub.
+    # The key has no passphrase, so signing never prompts and works from
+    # non-interactive shells (coding agents) too. Its public half must be
+    # registered on GitHub as a *Signing Key* (separate from auth keys):
+    #   gh ssh-key add ~/.ssh/id_ed25519.pub --type signing
+    signing = {
+      format = "ssh";
+      key = "${config.home.homeDirectory}/.ssh/id_ed25519.pub";
+      signByDefault = true;
+      # Lets `git log --show-signature` / `git verify-commit` check signatures locally.
+      allowedSigners = ''
+        iamsonesuke@gmail.com namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMK6j3cSj30BK4trrzJRRsAcLK+EX84cI9ydVuMTj0ty
+      '';
     };
     ignores = [ "**/.claude/settings.local.json" ];
   };
