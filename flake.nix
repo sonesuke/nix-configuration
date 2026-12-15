@@ -30,6 +30,7 @@
         specialArgs = { inherit username; };
         modules = [
           ./darwin.nix
+          ./overlays.nix
           home-manager.darwinModules.home-manager
           {
             home-manager.useGlobalPkgs = true;
