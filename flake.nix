@@ -47,18 +47,23 @@
       formatter.aarch64-darwin = nixpkgs.legacyPackages.aarch64-darwin.nixfmt-tree;
 
       # Tools for editing this repo; loaded automatically by direnv (.envrc).
-      devShells.aarch64-darwin.default =
+      # Also defined for x86_64-linux so CI can lint on a Linux runner.
+      devShells = nixpkgs.lib.genAttrs [ "aarch64-darwin" "x86_64-linux" ] (
+        system:
         let
-          pkgs = nixpkgs.legacyPackages.aarch64-darwin;
+          pkgs = nixpkgs.legacyPackages.${system};
         in
-        pkgs.mkShellNoCC {
-          packages = with pkgs; [
-            nixfmt # formatter
-            statix # linter (anti-patterns)
-            deadnix # linter (unused bindings)
-            actionlint # linter (GitHub Actions workflows)
-            nil # language server
-          ];
-        };
+        {
+          default = pkgs.mkShellNoCC {
+            packages = with pkgs; [
+              nixfmt # formatter
+              statix # linter (anti-patterns)
+              deadnix # linter (unused bindings)
+              actionlint # linter (GitHub Actions workflows)
+              nil # language server
+            ];
+          };
+        }
+      );
     };
 }
