@@ -21,7 +21,6 @@ Declarative setup for my Mac (`Air`, Apple Silicon) using
 ```
 flake.nix    # inputs (nixpkgs-unstable, nix-darwin, home-manager) and the "Air" host
 darwin.nix   # system-level config + Homebrew casks
-overlays.nix # temporary package overrides (e.g. codex ahead of nixpkgs)
 home.nix     # user packages, zsh, git, gh, granted
 docker.nix   # docker CLI + plugins, Colima (docker engine), Lima (generic VMs)
 vim.nix      # vim with a small set of plugins; set as $EDITOR
@@ -216,8 +215,7 @@ iCloud (and other devices).
   Nix settings go in `/etc/nix/nix.custom.conf`, not in this repo.
 - Claude Code, Codex and Pi (`pi-coding-agent`) come from nixpkgs
   (`home.packages`). Their built-in auto-updaters / version checks are off; update them with `nix flake update` + switch
-  (nixpkgs usually trails upstream by a few days). To run a newer release
-  before nixpkgs has it, add a version-guarded override to `overlays.nix`. `claude-code` is unfree
+  (nixpkgs usually trails upstream by a few days). `claude-code` is unfree
   and is allowed by name in `darwin.nix`.
 - `NIX_SSL_CERT_FILE` is also exported to GUI apps via launchd
   (`launchd.user.envVariables` in `darwin.nix`), so agents launched from GUI
