@@ -9,7 +9,7 @@ Declarative setup for my Mac (`Air`, Apple Silicon) using
 
 | Layer | Managed by | Contents |
 | --- | --- | --- |
-| CLI tools, shell, dotfiles | home-manager (`home.nix`, `docker.nix`, `vim.nix`, `icloud-exclude.nix`) | git, gh, ripgrep, watch, awscli2, granted, Claude Code, Codex, Pi, docker CLI, colima, lima, vim, zsh |
+| CLI tools, shell, dotfiles | home-manager (`home.nix`, `docker.nix`, `vim.nix`, `icloud-exclude.nix`) | git, gh, ripgrep, watch, awscli2, granted, Claude Code, Codex, Pi, DeepSeek Harness, docker CLI, colima, lima, vim, zsh |
 | System settings | nix-darwin (`darwin.nix`) | `/etc/zshrc` etc., Homebrew bundle |
 | GUI apps | Homebrew casks, declared in `darwin.nix` | espanso, zed |
 | Nix itself | Determinate Nix (`nix.enable = false`) | nix daemon, `/etc/nix/nix.conf` |
@@ -217,6 +217,9 @@ iCloud (and other devices).
   (`home.packages`). Their built-in auto-updaters / version checks are off; update them with `nix flake update` + switch
   (nixpkgs usually trails upstream by a few days). `claude-code` is unfree
   and is allowed by name in `darwin.nix`.
+- Home Manager installs DeepSeek Harness (`dsh`) from the npm tarball because
+  the pinned nixpkgs package supports Linux only. To update it, follow the
+  instructions in [package.nix](pkgs/deepseek-harness/package.nix).
 - `NIX_SSL_CERT_FILE` is also exported to GUI apps via launchd
   (`launchd.user.envVariables` in `darwin.nix`), so agents launched from GUI
   apps such as T3 Code can verify TLS. Log out and back in (or restart the

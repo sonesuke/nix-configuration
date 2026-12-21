@@ -26,6 +26,8 @@
     claude-code
     codex
     pi-coding-agent
+    # Local package: nixpkgs' deepseek-harness is Linux-only.
+    (callPackage ./pkgs/deepseek-harness/package.nix { })
   ];
 
   # Tools installed outside Nix (e.g. by their own install scripts) live here.
