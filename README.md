@@ -153,13 +153,18 @@ the prompt. Keep `-w` last so the key stays out of shell history.
 Run `unset OPENROUTER_API_KEY` followed by `exec zsh` to reload it.
 
 Home Manager sets DeepSeek V4.1 Flash on OpenRouter as the default for new
-`dsh web` sessions. Existing sessions retain their selected model.
+`dsh web` and `dsh acp` sessions. Existing sessions retain their selected model.
 The `dsh` launcher also reads the key from Keychain when the calling process
 has no key, including shells opened before activation.
-Each activation restores the entire
-[Web profile patch](dsh/cordis.patch.yml) at `~/.dsh/profiles/web/cordis.patch.yml`,
-overwriting changes made in the Web UI. The first replacement saves the
-previous file as `cordis.patch.yml.before-nix` if it exists.
+For T3 Code, add a Local ACP provider with executable
+`/etc/profiles/per-user/sonesuke/bin/dsh` and argument `acp`. Start a new
+session and select the OpenRouter entry for `deepseek/deepseek-v4.1-flash`
+if T3 Code remembers a previous model.
+
+Home Manager derives both profiles from the [Web patch](dsh/cordis.patch.yml).
+Each activation restores the entire `cordis.patch.yml` under
+`~/.dsh/profiles/web/` and `~/.dsh/profiles/acp/`, replacing local edits.
+The first replacement saves each existing file as `cordis.patch.yml.before-nix`.
 
 ## Git / GitHub
 
