@@ -151,8 +151,12 @@ the prompt. Keep `-w` last so the key stays out of shell history.
 ```
 
 Run `unset OPENROUTER_API_KEY` followed by `exec zsh` to reload it.
-In `dsh web`, add `openrouter` under **Settings → Models** and leave the
-API key field blank to use the environment variable.
+
+Home Manager configures `dsh web` with DeepSeek V4.1 Flash on OpenRouter.
+Start it from an interactive zsh shell. Each activation restores the entire
+[Web profile patch](dsh/cordis.patch.yml) at `~/.dsh/profiles/web/cordis.patch.yml`,
+overwriting changes made in the Web UI. The first replacement saves the
+previous file as `cordis.patch.yml.before-nix` if it exists.
 
 ## Git / GitHub
 
