@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   username,
   ...
@@ -29,6 +30,17 @@
     # Local package: nixpkgs' deepseek-harness is Linux-only.
     (callPackage ./pkgs/deepseek-harness/package.nix { })
   ];
+
+  # dsh writes Web settings back to this file. Restore our patch on activation.
+  home.activation.dshWeb = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    patchFile="$HOME/.dsh/profiles/web/cordis.patch.yml"
+    if ! cmp -s ${./dsh/cordis.patch.yml} "$patchFile"; then
+      if [[ -f "$patchFile" && ! -e "$patchFile.before-nix" ]]; then
+        run cp -p "$patchFile" "$patchFile.before-nix"
+      fi
+      run ${pkgs.coreutils}/bin/install -Dm600 ${./dsh/cordis.patch.yml} "$patchFile"
+    fi
+  '';
 
   # Tools installed outside Nix (e.g. by their own install scripts) live here.
   home.sessionPath = [ "$HOME/.local/bin" ];
