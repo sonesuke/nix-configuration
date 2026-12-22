@@ -5,6 +5,18 @@
   username,
   ...
 }:
+let
+  deepseekHarness = pkgs.callPackage ./pkgs/deepseek-harness/package.nix { };
+  loadOpenRouterKey = ''
+    if [[ -z "$OPENROUTER_API_KEY" ]]; then
+      if OPENROUTER_API_KEY=$(/usr/bin/security find-generic-password -s openrouter -a "${username}" -w 2>/dev/null); then
+        export OPENROUTER_API_KEY
+      else
+        unset OPENROUTER_API_KEY
+      fi
+    fi
+  '';
+in
 {
   imports = [
     ./docker.nix
@@ -27,8 +39,11 @@
     claude-code
     codex
     pi-coding-agent
-    # Local package: nixpkgs' deepseek-harness is Linux-only.
-    (callPackage ./pkgs/deepseek-harness/package.nix { })
+    # Existing shells and GUI launches may not have sourced the zsh configuration.
+    (writeShellScriptBin "dsh" ''
+      ${loadOpenRouterKey}
+      exec ${lib.getExe deepseekHarness} "$@"
+    '')
   ];
 
   # dsh writes Web settings back to this file. Restore our patch on activation.
@@ -52,13 +67,7 @@
       # Secrets and machine-local settings (not managed by Nix).
       [ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
 
-      if [[ -z "$OPENROUTER_API_KEY" ]]; then
-        if OPENROUTER_API_KEY=$(/usr/bin/security find-generic-password -s openrouter -a "${username}" -w 2>/dev/null); then
-          export OPENROUTER_API_KEY
-        else
-          unset OPENROUTER_API_KEY
-        fi
-      fi
+      ${loadOpenRouterKey}
     '';
   };
 
