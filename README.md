@@ -152,7 +152,8 @@ the prompt. Keep `-w` last so the key stays out of shell history.
 
 Run `unset OPENROUTER_API_KEY` followed by `exec zsh` to reload it.
 
-Home Manager configures `dsh web` with DeepSeek V4.1 Flash on OpenRouter.
+Home Manager sets DeepSeek V4.1 Flash on OpenRouter as the default for new
+`dsh web` sessions. Existing sessions retain their selected model.
 Start it from an interactive zsh shell. Each activation restores the entire
 [Web profile patch](dsh/cordis.patch.yml) at `~/.dsh/profiles/web/cordis.patch.yml`,
 overwriting changes made in the Web UI. The first replacement saves the
