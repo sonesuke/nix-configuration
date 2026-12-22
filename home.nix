@@ -39,6 +39,14 @@
     initContent = ''
       # Secrets and machine-local settings (not managed by Nix).
       [ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
+
+      if [[ -z "$OPENROUTER_API_KEY" ]]; then
+        if OPENROUTER_API_KEY=$(/usr/bin/security find-generic-password -s openrouter -a "${username}" -w 2>/dev/null); then
+          export OPENROUTER_API_KEY
+        else
+          unset OPENROUTER_API_KEY
+        fi
+      fi
     '';
   };
 
