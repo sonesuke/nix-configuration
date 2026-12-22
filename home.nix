@@ -1,9 +1,28 @@
 {
   config,
+  lib,
   pkgs,
   username,
   ...
 }:
+let
+  deepseekHarness = pkgs.callPackage ./pkgs/deepseek-harness/package.nix { };
+  # ACP reads its initial model from the acp plugin instead of agent-default-model.
+  acpPatch = pkgs.writeText "dsh-acp.yml" (
+    builtins.replaceStrings [ "agent-default-model" ] [ "acp" ] (
+      builtins.readFile ./dsh/cordis.patch.yml
+    )
+  );
+  loadOpenRouterKey = ''
+    if [[ -z "$OPENROUTER_API_KEY" ]]; then
+      if OPENROUTER_API_KEY=$(/usr/bin/security find-generic-password -s openrouter -a "${username}" -w 2>/dev/null); then
+        export OPENROUTER_API_KEY
+      else
+        unset OPENROUTER_API_KEY
+      fi
+    fi
+  '';
+in
 {
   imports = [
     ./docker.nix
@@ -26,9 +45,27 @@
     claude-code
     codex
     pi-coding-agent
-    # Local package: nixpkgs' deepseek-harness is Linux-only.
-    (callPackage ./pkgs/deepseek-harness/package.nix { })
+    # Existing shells and GUI launches may not have sourced the zsh configuration.
+    (writeShellScriptBin "dsh" ''
+      ${loadOpenRouterKey}
+      exec ${lib.getExe deepseekHarness} "$@"
+    '')
   ];
+
+  # Keep the patches writable so dsh can save settings between activations.
+  home.activation.dshProfiles = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    installDshPatch() {
+      local patchFile="$HOME/.dsh/profiles/$1/cordis.patch.yml"
+      if ! cmp -s "$2" "$patchFile"; then
+        if [[ -f "$patchFile" && ! -e "$patchFile.before-nix" ]]; then
+          run cp -p "$patchFile" "$patchFile.before-nix"
+        fi
+        run ${pkgs.coreutils}/bin/install -Dm600 "$2" "$patchFile"
+      fi
+    }
+    installDshPatch web ${./dsh/cordis.patch.yml}
+    installDshPatch acp ${acpPatch}
+  '';
 
   # Tools installed outside Nix (e.g. by their own install scripts) live here.
   home.sessionPath = [ "$HOME/.local/bin" ];
@@ -39,6 +76,8 @@
     initContent = ''
       # Secrets and machine-local settings (not managed by Nix).
       [ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
+
+      ${loadOpenRouterKey}
     '';
   };
 

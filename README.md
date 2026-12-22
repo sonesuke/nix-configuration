@@ -136,6 +136,36 @@ Any other repo can use the same mechanism by adding an `.envrc` containing
   machine-local settings there; it is not managed by Nix and must never be
   committed.
 
+### OpenRouter
+
+Interactive zsh shells load `OPENROUTER_API_KEY` from the macOS Keychain
+when it is unset or empty after sourcing `~/.zshrc.local`. Programs started
+from those shells inherit the key. If the item is unavailable, the variable
+remains unset.
+
+To add or replace the key, run the following command and enter the key at
+the prompt. Keep `-w` last so the key stays out of shell history.
+
+```sh
+/usr/bin/security add-generic-password -U -s openrouter -a "$USER" -w
+```
+
+Run `unset OPENROUTER_API_KEY` followed by `exec zsh` to reload it.
+
+Home Manager sets DeepSeek V4.1 Flash on OpenRouter as the default for new
+`dsh web` and `dsh acp` sessions. Existing sessions retain their selected model.
+The `dsh` launcher also reads the key from Keychain when the calling process
+has no key, including shells opened before activation.
+For T3 Code, add a Local ACP provider with executable
+`/etc/profiles/per-user/sonesuke/bin/dsh` and argument `acp`. Start a new
+session and select the OpenRouter entry for `deepseek/deepseek-v4.1-flash`
+if T3 Code remembers a previous model.
+
+Home Manager derives both profiles from the [Web patch](dsh/cordis.patch.yml).
+Each activation restores the entire `cordis.patch.yml` under
+`~/.dsh/profiles/web/` and `~/.dsh/profiles/acp/`, replacing local edits.
+The first replacement saves each existing file as `cordis.patch.yml.before-nix`.
+
 ## Git / GitHub
 
 - `programs.git` writes `~/.config/git/config` (user, `core.autocrlf`,
