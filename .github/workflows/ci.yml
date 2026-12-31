@@ -14,11 +14,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
-    # Must match the required status check in the main-protection ruleset.
-    name: Build & Verify
-    # Apple Silicon runner, same platform as the real machine (aarch64-darwin).
-    runs-on: macos-latest
+  lint:
+    name: Lint
+    # Linters are platform-independent; Linux runners start almost instantly,
+    # unlike the scarce macOS runners.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
@@ -26,6 +26,19 @@ jobs:
 
       - name: Lint
         run: nix develop -c scripts/lint.sh
+
+  check:
+    # Must match the required status check in the main-protection ruleset.
+    name: Build & Verify
+    # main only moves via PRs that already passed this job, so skip it on push
+    # to avoid queueing for another macOS runner.
+    if: github.event_name != 'push'
+    # Apple Silicon runner, same platform as the real machine (aarch64-darwin).
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: DeterminateSystems/determinate-nix-action@v3
 
       # Build (not activate) the whole system, including home-manager.
       - name: Build
